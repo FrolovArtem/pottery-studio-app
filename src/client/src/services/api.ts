@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import dayjs from 'dayjs';
 import {
   ScheduleResponse,
   MasterClass,
@@ -205,6 +206,127 @@ class ApiService {
     return response.data;
   }
 }
+
+// Экспортируем singleton экземпляр
+export default new ApiService();
+  /**
+   * Проверить можно ли оценить бронирование
+   */
+  async canRateBooking(bookingId: string): Promise<{ canRate: boolean; reason?: string }> {
+    // В реальном приложении здесь был бы вызов API
+    // Пока возвращаем mock данные
+    return { canRate: true };
+  }
+
+  /**
+   * Получить информацию об условиях отмены
+   */
+  async getCancelInfo(bookingId: string): Promise<{
+    canCancel: boolean;
+    freeCancelUntil?: string;
+    penalty?: number;
+    message: string;
+  }> {
+    // В реальном приложении здесь был бы вызов API
+    // Пока возвращаем mock данные
+    const masterClass = MOCK_BOOKINGS.find(b => b.id === bookingId)?.masterClass;
+    if (!masterClass) {
+      return {
+        canCancel: false,
+        message: 'Бронирование не найдено'
+      };
+    }
+
+    const timeToStart = dayjs(masterClass.startTime).diff(dayjs(), 'minute');
+    
+    if (timeToStart > 24 * 60) {
+      return {
+        canCancel: true,
+        freeCancelUntil: dayjs(masterClass.startTime).subtract(24, 'hour').toISOString(),
+        penalty: 0,
+        message: 'Бесплатная отмена возможна'
+      };
+    } else if (timeToStart > 10) {
+      return {
+        canCancel: true,
+        penalty: 500, // Mock штраф
+        message: 'Отмена возможна с удержанием 50% от суммы'
+      };
+    } else {
+      return {
+        canCancel: false,
+        message: 'Отмена невозможна менее чем за 10 минут до начала'
+      };
+    }
+  }
+
+  /**
+   * Получить статистику пользователя
+   */
+  async getUserStats(): Promise<{
+    totalVisits: number;
+    loyaltyPoints: number;
+    upcomingBookings: number;
+    totalSpent: number;
+  }> {
+    return {
+      totalVisits: 5,
+      loyaltyPoints: 150,
+      upcomingBookings: 1,
+      totalSpent: 10000
+    };
+  }
+}
+
+// Mock данные для разработки
+const MOCK_BOOKINGS = [
+  {
+    id: 'booking-1',
+    userId: 'user-1',
+    masterClassId: 'mc-1',
+    status: 'confirmed' as const,
+    bookedAt: new Date().toISOString(),
+    rentalOptions: [
+      { id: 'rental-1', name: 'Инструменты для лепки', quantity: 1, price: 500, totalPrice: 500 },
+    ],
+    totalPrice: 2500,
+    notes: 'Предпочитаю место у окна',
+    createdAt: new Date().toISOString(),
+    masterClass: {
+      id: 'mc-1',
+      title: 'Гончарный круг для начинающих',
+      description: 'Увлекательный мастер-класс по работе на гончарном круге',
+      program: 'wheel' as const,
+      programTitle: 'Гончарный круг',
+      startTime: new Date(Date.now() + 86400000).toISOString(),
+      endTime: new Date(Date.now() + 86400000 + 9000000).toISOString(),
+      duration: 150,
+      master: {
+        id: 'master-1',
+        name: 'Иван Петров',
+        bio: 'Опытный гончар с 10-летним стажем',
+        photoUrl: undefined,
+        rating: 4.8,
+        totalRatings: 47,
+        specialties: ['wheel', 'sculpting'],
+      },
+      maxParticipants: 10,
+      availableSlots: 9,
+      price: 2000,
+      location: {
+        address: 'ул. Гончарная, д. 15, Москва',
+        studio: 'Студия "Глина"',
+        room: 'Основной зал',
+      },
+      requirements: ['Сменная одежда', 'Хорошее настроение'],
+      includes: ['Глина', 'Инструкция', 'Чай/кофе', 'Фотосессия'],
+      rentalOptions: [],
+      status: 'scheduled' as const,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  },
+];
 
 // Экспортируем singleton экземпляр
 export default new ApiService();

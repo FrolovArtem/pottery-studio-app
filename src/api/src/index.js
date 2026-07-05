@@ -27,11 +27,24 @@ app.get('/', (req, res) => {
   res.json({
     message: 'API Гончарной мастерской "Глина"',
     version: '1.0.0',
+    documentation: 'Доступные endpoints:',
     endpoints: {
-      schedule: '/api/schedule',
-      bookings: '/api/bookings',
-      users: '/api/users'
-    }
+      schedule: {
+        GET: '/api/schedule - Получить расписание',
+        GET_details: '/api/schedule/:id - Детали мастер-класса',
+        GET_availability: '/api/schedule/:id/availability - Проверить доступность'
+      },
+      bookings: {
+        GET: '/api/bookings - Мои бронирования',
+        GET_details: '/api/bookings/:id - Детали бронирования',
+        POST: '/api/bookings - Создать бронирование',
+        DELETE: '/api/bookings/:id - Отменить бронирование',
+        GET_cancel_info: '/api/bookings/:id/cancel-info - Информация об отмене',
+        POST_rating: '/api/ratings - Оценить мастера'
+      }
+    },
+    status: 'работает',
+    timestamp: new Date().toISOString()
   });
 });
 
